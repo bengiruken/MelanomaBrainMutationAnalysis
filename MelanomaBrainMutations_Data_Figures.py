@@ -5,7 +5,7 @@ Created on Wed Oct 29 14:46:40 2025
 @author: yavuzb2
 """
 
-# Load the mutation table from a tab-separated file.
+# Load the mutation table from a tab-separated file
 import pandas as pd
 MAF_file = 'Merged_Genie_Tcga_VAFgreater12point5Percent__new.txt'
 df_mutant_residues = pd.read_csv(MAF_file, sep ='\t')
@@ -15,7 +15,7 @@ df_mutant_residues = pd.read_csv(MAF_file, sep ='\t')
 import pandas as pd
 import pickle
 
-# Load the metadata with numbered columns and no header row.
+# Load metadata 
 filename = 'TCGA_GENIE_Vol6_VAF_0125_Subtype_Tissue_Primary_Metastasis_Info_ccBioPortal_API.txt'
 
 df = pd.read_csv(filename, sep = '\t', header = None)
@@ -36,25 +36,25 @@ df_skin
 df_mel = df[df[1] == 'MEL']
 
 
-# Collect sample IDs for primary brain samples.
+# Collect sample IDs for primary brain samples
 brain_primary = set(df_brain[(df_brain[3] == 'Primary') ][0].to_list())
 
-# Collect sample IDs for metastatic brain samples.
+# Collect sample IDs for metastatic brain samples
 brain_metastasis = set(df_brain[(df_brain[3] == 'Metastasis') ][0].to_list())
 
-# Collect sample IDs for primary melanoma samples.
+# Collect sample IDs for primary melanoma samples
 melanoma_primary = set(df_mel[(df_mel[3] == 'Primary') & (df_mel[1] == 'MEL')][0].to_list())
 
-# Collect sample IDs for metastatic melanoma samples.
+# Collect sample IDs for metastatic melanoma samples
 melanoma_metastasis = set(df_mel[(df_mel[3] == 'Metastasis') & (df_mel[1] == 'MEL')][0].to_list())
 
-# Select mutation records for primary melanoma samples.
+# Select mutation records for primary melanoma samples
 df_mutant_res_primary_melanoma = df_mutant_residues[df_mutant_residues['Tumor_Sample_Barcode'].isin(melanoma_primary )]
 
-# Select mutation records for metastatic melanoma samples.
+# Select mutation records for metastatic melanoma samples
 df_mutant_res_metastatic_melanoma = df_mutant_residues[df_mutant_residues['Tumor_Sample_Barcode'].isin(melanoma_metastasis )]
 
-# Select mutation records for metastatic brain samples.
+# Select mutation records for metastatic brain samples
 df_mutant_res_metastatic_brain = df_mutant_residues[df_mutant_residues['Tumor_Sample_Barcode'].isin(brain_metastasis )]
 
 ##################
@@ -67,7 +67,7 @@ import seaborn as sns
 
 def plot_gene_position_mutations(df, gene, position, tag = 'primary melanoma', save_path=None):
     """
-    Plot WT→Mutant residue changes at a specific gene and position.
+    Plot WT→Mutant residue changes at a specific gene and position
 
     Parameters:
         df (pd.DataFrame): mutation dataframe
@@ -256,7 +256,7 @@ GROUPS = [
     },
 ]
 
-# Check that all required columns exist.
+#All required columns exist?
 needed_cols = [GENE_COL] + q_cols_all
 for g in GROUPS:
     needed_cols += [g["n_col"], g["N_col"]]
@@ -264,11 +264,11 @@ missing = [c for c in needed_cols if c not in df.columns]
 if missing:
     raise ValueError(f"Missing expected columns: {missing}\nColumns found: {list(df.columns)}")
 
-# Convert the q-values and counts to numeric values.
+# Convert to numeric values.
 for c in q_cols_all + [g["n_col"] for g in GROUPS] + [g["N_col"] for g in GROUPS]:
     df[c] = pd.to_numeric(df[c], errors="coerce")
 
-# Keep genes with any adjusted p-value below the cutoff.
+# Keep genes with any adjusted p-value below the cutoff
 df["q_min_any"] = df[q_cols_all].min(axis=1, skipna=True)
 sig = df[df["q_min_any"] < Q_CUTOFF].copy()
 
@@ -287,7 +287,7 @@ sig.to_csv(OUT_TSV, sep="\t", index=False)
 print(f"Saved filtered table: {OUT_TSV}")
 print(f"Genes plotted: {len(sig)}")
 
-# Create one plotting row per gene and group.
+# Create one plotting row per gene and group
 rows = []
 for g in GROUPS:
     # Use the smaller pairwise q-value involving this group.
@@ -310,7 +310,7 @@ for g in GROUPS:
 
 plot_df = pd.concat(rows, ignore_index=True).dropna(subset=["frac", "q_group"])
 
-# Place genes vertically and cohorts horizontally.
+
 gene_order = sig[GENE_COL].astype(str).tolist()
 group_order = [g["key"] for g in GROUPS]
 group_label_map = {g["key"]: g["label"] for g in GROUPS}
@@ -321,13 +321,13 @@ x_map = {key: i for i, key in enumerate(group_order)}
 plot_df["y"] = plot_df["gene"].map(y_map)
 plot_df["x"] = plot_df["group_key"].map(x_map).astype(float) * X_SPACING
 
-# Set bubble areas from mutation fractions, with a minimum size.
+
 plot_df["size"] = (plot_df["frac"].clip(lower=0) * SIZE_SCALE) + MIN_SIZE
 
-# Set color values from the pairwise q-value summary.
+
 plot_df["color_val"] = -np.log10(plot_df["q_group"].clip(lower=1e-300, upper=1.0))
 
-# Set the color range and cap values when a percentile is set.
+
 vmin = 0.0
 if CLIP_COLOR_AT_PERCENTILE is None:
     vmax = float(np.nanmax(plot_df["color_val"]))
@@ -338,7 +338,7 @@ else:
 norm = mpl.colors.Normalize(vmin=vmin, vmax=vmax)
 cmap = plt.get_cmap("viridis")
 
-# Scale figure height by the number of genes.
+
 fig_h = max(6, 0.28 * len(gene_order) + 1.8)
 fig, ax = plt.subplots(figsize=(6.6, fig_h))
 
@@ -352,7 +352,6 @@ sc = ax.scatter(
     alpha=0.90,
 )
 
-# Add cohort labels.
 xticks = [x_map[k] * X_SPACING for k in group_order]
 xlabels = [group_label_map[k] for k in group_order]
 ax.set_xticks(xticks)
@@ -369,14 +368,13 @@ ax.set_ylabel("Gene (feature)")
 ax.set_title(f"Significant genes (any BH q < {Q_CUTOFF})\n"
              f"Bubble size = fraction mutated (n/N); Color = -log10(q)")
 
-# Set horizontal limits around the cohort positions.
+
 ax.set_xlim(min(xticks) - 0.35, max(xticks) + 0.35)
 
-# Add the colorbar.
+
 cbar = fig.colorbar(sc, ax=ax, fraction=0.04, pad=0.03)
 cbar.set_label(r"$-\log_{10}(q)$ (group-specific)")
 
-# Add a size legend below the plot.
 legend_fracs = [0.05, 0.10, 0.25, 0.50]
 handles = [
     ax.scatter([], [], s=f * SIZE_SCALE + MIN_SIZE,
@@ -407,26 +405,26 @@ plt.show()
 print(f"Saved PNG (dpi=600): {OUT_PNG}")
 print(f"Saved SVG: {OUT_SVG}")
 
-# Primary melanoma.
+# Primary melanoma
 write_oncoprint_input_for_gene(melanoma_primary_mutation_tumor_dict, 'TP53', 'PrimaryMelanoma_TP53_Oncoprint.txt')
 write_oncoprint_input_for_gene(melanoma_primary_mutation_tumor_dict, 'BRAF', 'PrimaryMelanoma_BRAF_Oncoprint.txt')
 
-# Metastatic melanoma.
+# Metastatic melanoma
 write_oncoprint_input_for_gene(melanoma_metastasis_mutation_tumor_dict, 'TP53', 'MetastaticMelanoma_TP53_Oncoprint.txt')
 write_oncoprint_input_for_gene(melanoma_metastasis_mutation_tumor_dict, 'BRAF', 'MetastaticMelanoma_BRAF_Oncoprint.txt')
 
-# Brain metastasis.
+# Brain metastasis
 write_oncoprint_input_for_gene(brain_metastasis_mutation_tumor_dict, 'TP53', 'BrainMetastasis_TP53_Oncoprint.txt')
 write_oncoprint_input_for_gene(brain_metastasis_mutation_tumor_dict, 'BRAF', 'BrainMetastasis_BRAF_Oncoprint.txt')
 
 ###3
-# List unique gene names for primary melanoma.
+# List unique gene names for primary melanoma
 melanoma_primary_mutated_gene_list = sorted({key.split('_')[0] for key in melanoma_primary_mutation_tumor_dict})
 
-# List unique gene names for metastatic melanoma.
+# List unique gene names for metastatic melanoma
 melanoma_metastasis_mutated_gene_list = sorted({key.split('_')[0] for key in melanoma_metastasis_mutation_tumor_dict})
 
-# List unique gene names for brain metastasis.
+# List unique gene names for brain metastasis
 brain_metastasis_mutated_gene_list = sorted({key.split('_')[0] for key in brain_metastatis_mutation_tumor_dict})
 
 #
@@ -440,7 +438,7 @@ melanoma_primary_genes = set(melanoma_primary_mutated_gene_list)
 melanoma_metastasis_genes = set(melanoma_metastasis_mutated_gene_list)
 brain_metastasis_genes = set(brain_metastasis_mutated_gene_list)
 
-# Record which groups contain each gene.
+# Record which groups contain each gene
 memberships = []
 all_genes = melanoma_primary_genes | melanoma_metastasis_genes | brain_metastasis_genes
 
@@ -454,10 +452,10 @@ for gene in all_genes:
         sets.append('Metastatic brain')
     memberships.append(sets)
 
-# Prepare the membership data for UpSetPlot.
+# Prepare the membership data for UpSetPlot
 data = from_memberships(memberships)
 
-# Draw the overlap plot.
+# Draw the overlap plot
 plt.figure(figsize=(10, 6))
 upset = UpSet(data, subset_size='count', show_counts=True, sort_by='degree')
 upset.plot()
