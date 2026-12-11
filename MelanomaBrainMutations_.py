@@ -106,8 +106,8 @@ def convert_mutation_to_gene_tumor_dict(mutation_dict):
 
 def compute_feature_stats(feature_to_tumors, groups, min_mutated_any_group=1):
     """
-    For each feature (gene / alteration / pathway), test mutation frequency differences across 3 groups:
-      - overall 3x2 chi-square (Group x mutated yes/no)
+    For each feature (gen/alteration /pathway), test mutation frequency differences across 3 groups:
+      - overall 3x2 chi-square
       - pairwise Fisher exact + OR(95% CI)
       - BH-FDR for overall + for each pairwise family
     """
@@ -199,7 +199,7 @@ def kegg2021_pathway_gene_dictionary(file_name):
 
 
 def safe_mannwhitneyu(x, y):
-    """Compatible with SciPy versions with/without method=."""
+   
     try:
         return mannwhitneyu(x, y, alternative="two-sided", method="auto")
     except TypeError:
@@ -310,7 +310,7 @@ pathway_gene = kegg2021_pathway_gene_dictionary(KEGG_FILE)
 
 print("Loaded KEGG pathways (signaling + pathway):", len(pathway_gene))
 
-# Merge Ras into MAPK when both pathway entries exist.
+# Merge Ras into MAPK when both pathway entries exist
 ras_name = "Ras signaling pathway"
 mapk_name = "MAPK signaling pathway"
 if ras_name in pathway_gene and mapk_name in pathway_gene:
@@ -318,7 +318,7 @@ if ras_name in pathway_gene and mapk_name in pathway_gene:
     pathway_gene.pop(ras_name, None)
     print("Merged Ras signaling pathway into MAPK signaling pathway and removed Ras.")
 
-# Collect samples with a mutation in any gene in each pathway.
+# Collect samples with a mutation in any gene in each pathway
 pathway_to_tumors = {}
 for pathway, genes in pathway_gene.items():
     tumors = set()
@@ -358,10 +358,10 @@ pathway_stats.to_csv(outpath, sep="\t", index=False)
 print("\nSaved:", outpath)
 
 
-# Load the sample groups.
+# sample groups
 groups = load_groups(META_FILE)
 
-# Read the mutation table.
+# mutation table
 df_maf = pd.read_csv(MAF_FILE, sep="\t", low_memory=False)
 print("MAF shape:", df_maf.shape)
 print("MAF columns (first 25):", list(df_maf.columns)[:25])
@@ -371,12 +371,12 @@ required = {"Tumor_Sample_Barcode", "Hugo_Symbol"}
 if not required.issubset(df_maf.columns):
     raise ValueError(f"MAF missing required columns {required}. Found: {set(df_maf.columns)}")
 
-# Remove rows missing a sample ID or gene name.
+# Remove rows missing a sample ID or gene name
 df_maf = df_maf.dropna(subset=["Tumor_Sample_Barcode", "Hugo_Symbol"]).copy()
 df_maf["Tumor_Sample_Barcode"] = df_maf["Tumor_Sample_Barcode"].astype(str)
 df_maf["Hugo_Symbol"] = df_maf["Hugo_Symbol"].astype(str)
 
-# Count unique mutated genes per sample.
+# Count unique mutated genes per sample
 per_tumor_burden = df_maf.groupby("Tumor_Sample_Barcode")["Hugo_Symbol"].nunique()
 
 # Collect counts by group and assign zero to samples missing from the counts.
@@ -396,7 +396,7 @@ overall_df = pd.DataFrame([{"H_kruskal": H_stat, "p_kruskal": p_kw}])
 
 
 
-# Compare each pair of groups using the Mann–Whitney U test.
+# Compare each pair of groups using the Mann–Whitney U test
 pairs = [("PrimaryMel", "MetMel"), ("PrimaryMel", "BrainMet"), ("MetMel", "BrainMet")]
 pair_rows = []
 for g1, g2 in pairs:
@@ -409,7 +409,7 @@ pair_df["q_BH"] = bh_fdr(pair_df["p"].values)
 
 
 
-# Save the overall and pairwise test results.
+# Save the overall and pairwise test results:
 out1 = os.path.join(OUTDIR, "Burden_KruskalWallis.tsv")
 out2 = os.path.join(OUTDIR, "Burden_PairwiseMannWhitney.tsv")
 overall_df.to_csv(out1, sep="\t", index=False)
@@ -433,7 +433,7 @@ BURDEN_PAIR_TSV = os.path.join(OUTDIR, "Burden_PairwiseMannWhitney.tsv")
 Q_OVERALL = 0.05
 Q_PAIRWISE = 0.05
 
-# Check that the gene results file exists.
+# Check that the gene results file exists
 if not os.path.exists(GENE_STATS_TSV):
     raise FileNotFoundError(f"Missing: {GENE_STATS_TSV} (run the stats code first to generate it).")
 
