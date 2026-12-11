@@ -559,7 +559,7 @@ print(list(pathway_df2.columns)[:40])
 
 # Check that the overall adjusted p-value column exists.
 if "q_overall_BH" not in pathway_df2.columns:
-    raise ValueError("Missing q_overall_BH in pathway TSV. Did you generate the TSV with the provided stats code?")
+    raise ValueError("Missing q_overall_BH in pathway TSV")
 
 # Filter pathways and sort by the overall adjusted p-value.
 sig_paths = pathway_df2[pathway_df2["q_overall_BH"] < Q_OVERALL].copy()
